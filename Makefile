@@ -1,22 +1,27 @@
-.PHONY: setup test smoke full analyze-smoke analyze-full clean-results
+.PHONY: setup test verify smoke full analyze-smoke analyze-full clean-results
 
 setup:
-	uv sync --python 3.12 --extra dev
+	uv sync --locked --python 3.12 --extra dev
 
 test:
-	.venv/bin/pytest
+	PYTHONPATH=src .venv/bin/python -m pytest
+
+verify:
+	uv lock --check
+	PYTHONPATH=src .venv/bin/python -m pytest
+	PYTHONPATH=src .venv/bin/python -m xai_shift.cli --config configs/full.yaml --analyze-only
 
 smoke:
-	.venv/bin/python -m xai_shift.cli --config configs/smoke.yaml
+	PYTHONPATH=src .venv/bin/python -m xai_shift.cli --config configs/smoke.yaml
 
 full:
-	.venv/bin/python -m xai_shift.cli --config configs/full.yaml
+	PYTHONPATH=src .venv/bin/python -m xai_shift.cli --config configs/full.yaml
 
 analyze-smoke:
-	.venv/bin/python -m xai_shift.cli --config configs/smoke.yaml --analyze-only
+	PYTHONPATH=src .venv/bin/python -m xai_shift.cli --config configs/smoke.yaml --analyze-only
 
 analyze-full:
-	.venv/bin/python -m xai_shift.cli --config configs/full.yaml --analyze-only
+	PYTHONPATH=src .venv/bin/python -m xai_shift.cli --config configs/full.yaml --analyze-only
 
 clean-results:
 	@echo "Results are evidence artifacts; remove them explicitly if regeneration is intended."

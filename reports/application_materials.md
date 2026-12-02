@@ -14,8 +14,8 @@ agreement, stability, structural recovery, and behavioral faithfulness.
   explanation evaluations**, with validation-only model selection, paired shifts,
   bootstrap intervals, statistical tests, CI, and publication-quality figures.
 - Found that correlation increased attribution to a known non-causal proxy by
-  **5.9 percentage points** (paired Wilcoxon **p=0.0046**) even though inter-method
-  agreement did not change (p=0.819).
+  **5.9 percentage points** in every seed aggregate (seed-level paired Wilcoxon
+  **p=0.25**) even though inter-method agreement did not change (p=1.00).
 - Demonstrated that the most stable attribution method was not the most
   intervention-faithful in **28/36 conditions (77.8%)**, despite a positive pooled
   stability–faithfulness association.
@@ -27,7 +27,7 @@ rather than merely agreeing with one another. The repository combines a known
 structural equation with paired correlation/shift stress tests and a public real-data
 check; every attribution is compared to direct changes in the same fitted predictor.
 The main finding is model-conditional: IG was strongest overall, LIME led on MLPs,
-and proxy leakage rose significantly with correlation, while stability rankings
+and proxy leakage rose consistently with correlation, while stability rankings
 usually failed to select the most faithful method. I would be interested in extending
 the design to conditional interventions, representation-level causal tests, and
 hierarchical uncertainty across explainer randomness.

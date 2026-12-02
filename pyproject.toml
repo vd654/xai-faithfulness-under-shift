@@ -3,13 +3,13 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "xai-under-shift"
-version = "0.1.0"
+name = "xai-faithfulness-under-shift"
+version = "0.2.0"
 description = "A controlled benchmark of feature-attribution faithfulness under correlation and distribution shift"
 readme = "README.md"
 requires-python = ">=3.10,<3.13"
 license = {text = "MIT"}
-authors = [{name = "Research repository contributor"}]
+authors = [{name = "Vanessa Dungl"}]
 dependencies = [
   "numpy>=1.26",
   "pandas>=2.1",
@@ -32,5 +32,6 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["src"]
 addopts = "-q"
 

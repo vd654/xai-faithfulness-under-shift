@@ -1,13 +1,18 @@
 # Beyond Explanations: Do XAI Methods Reveal What Models Actually Use?
 
+[![CI](https://github.com/vd654/xai-faithfulness-under-shift/actions/workflows/ci.yml/badge.svg)](https://github.com/vd654/xai-faithfulness-under-shift/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 This repository is a controlled, reproducible study of feature-attribution
 faithfulness under correlated inputs, covariate shift, and direct model-level
 interventions. It compares Monte Carlo SHAP, LIME, and numerical Integrated
 Gradients across logistic regression, random forests, and multilayer perceptrons.
 
-> **Status:** the full benchmark was executed on 1 December 2026. All numbers
+> **Status:** research-grade pilot; the full benchmark was executed on 1 December
+> 2026. All numbers
 > below are computed from the committed raw CSV outputs (3 seeds; 108 predictive
-> and 432 explanation rows). Planned quantities are never presented as results.
+> and 432 explanation rows). Planned quantities are never presented as results,
+> and the three-seed design is not presented as population-level confirmation.
 
 ## Research question
 
@@ -34,7 +39,9 @@ about *model behavior*, not real-world causal effects.
 
 The hypotheses and metric definitions are preregistered in
 [`docs/experiment_design.md`](docs/experiment_design.md). Dataset provenance and
-scope are in [`docs/data_card.md`](docs/data_card.md).
+scope are in [`docs/data_card.md`](docs/data_card.md). The post-run correction of
+the inferential unit is disclosed in
+[`docs/statistical_scope.md`](docs/statistical_scope.md).
 
 ## Main results
 
@@ -53,13 +60,18 @@ LIME was best for the synthetic MLP (0.810 versus IG 0.792), whereas IG was near
 exact for logistic models (0.996). Method × model interactions are therefore more
 informative than the overall ordering.
 
-| Preregistered test | Measured result | Conclusion |
+| Hypothesis / comparison | Measured result | Conclusion |
 |---|---|---|
-| H1: inter-method agreement changes from ρ=0 to ρ=0.9 | Δ=+0.003, paired Wilcoxon p=0.819 | Not supported |
-| H1b: attribution leaks to a correlated non-causal proxy | +0.059 proxy share, p=0.0046 | Supported |
-| H2: faithfulness degrades at maximum shift | Δ=+0.0009, p=0.305 | Not supported |
-| Predictive AUROC under the same shift | Δ=−0.0080, p=5.84×10⁻⁷ | Small but consistent decline |
-| H3: most stable is automatically most faithful | Winner differed in 28/36 cells (77.8%) | Rejected |
+| H1: inter-method agreement changes from ρ=0 to ρ=0.9 | Δ=+0.003, seed-level p=1.000 | Not supported |
+| H1b: attribution leaks to a correlated non-causal proxy | +0.059 proxy share, seed-level p=0.250 | Consistent descriptive effect; not confirmatory |
+| H2: faithfulness degrades at maximum shift | Δ=+0.0009, seed-level p=0.750 | Not supported |
+| Predictive AUROC under the same shift | Δ=−0.0080, seed-level p=0.250 | Decline in all three seed aggregates; descriptive |
+| H3: most stable is automatically most faithful | Winner differed in 28/36 cells (77.8%) | Observed benchmark mismatch |
+
+For H1/H2, paired condition contrasts are first averaged within each seed and the
+Wilcoxon test is applied to the three seed aggregates. With only three independent
+seeds, the smallest attainable non-zero two-sided exact p-value is 0.25. Cell-level
+effects remain useful benchmark descriptions but are not independent replicates.
 
 Stability and faithfulness were positively associated when all 108 condition means
 were pooled (Spearman ρ=0.681), yet their within-cell method ranking had mean
@@ -96,6 +108,8 @@ uv sync --python 3.12 --extra dev
 All random seeds, sample budgets, and output paths are configuration-driven.
 Raw per-condition CSV files are retained beside aggregated metrics and statistical
 tests. Figures are exported as 300-DPI PNG and vector PDF.
+`make verify` checks the lockfile, tests, committed result-table invariants, and
+regenerates the full analysis from raw CSV files.
 
 ## Repository map
 
@@ -152,8 +166,13 @@ especially with correlated inputs. Interventional SHAP intentionally breaks feat
 dependence; conditional SHAP would answer a different question. Numerical IG is
 model-agnostic but can fail on piecewise-constant trees, which is treated as an
 observed method/model limitation rather than hidden. The real dataset is small and
-the simulated measurement shift is not a clinical deployment study.
+the simulated measurement shift is not a clinical deployment study. Three training
+seeds provide a reproducible pilot, not a high-powered inferential study. Exact
+effect sizes and seed-level contrasts are therefore more informative here than
+thresholding p-values. Confirmatory follow-up should add datasets and substantially
+more independent training and explainer seeds.
 
 ## License and citation
 
-MIT licensed. Citation metadata are in [`CITATION.cff`](CITATION.cff).
+MIT licensed. Citation metadata are in [`CITATION.cff`](CITATION.cff); contribution
+and evidence-update rules are in [`CONTRIBUTING.md`](CONTRIBUTING.md).

@@ -26,7 +26,6 @@
   "mean_auroc": 0.9535659447963484,
   "minimum_auroc": 0.8876991968787211,
   "h3_pooled_spearman": 0.681219930483923,
-  "h3_pooled_p_value": 4.938314343064628e-16,
   "h3_top_method_mismatch_rate": 0.7777777777777778,
   "h3_mean_within_cell_spearman": -0.027777777777777776
 }

@@ -60,3 +60,13 @@ summarize seed-level means. H3 uses Spearman association across aggregated
 method/model/condition cells. Exact effect sizes and unadjusted exploratory
 p-values are reported; with only three seeds, inference is explicitly modest.
 
+### Post-run inference-unit clarification (2 December 2026)
+
+The original design specified paired endpoint tests but did not explicitly state
+whether model/method cells or training seeds were the independent units. The public
+v0.2 analysis averages paired cell contrasts within each seed and applies Wilcoxon
+tests to the three seed aggregates. This prevents pseudo-replication. It is an
+analysis correction made after the full run, not part of the original preregistration;
+the unchanged v0.1 baseline remains visible in Git history. See
+`docs/statistical_scope.md`.
+

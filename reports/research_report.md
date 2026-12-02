@@ -12,9 +12,10 @@ Breast Cancer dataset. Across three seeds and 108 non-random method-condition
 aggregates, IG had the highest overall intervention-faithfulness mean (0.848, 95%
 seed-bootstrap CI [0.832, 0.859]), but rankings depended strongly on the model.
 High correlation increased attribution to a structurally irrelevant proxy by
-0.059 (paired Wilcoxon p=0.0046) without changing mean inter-method agreement.
-Maximum shift reduced AUROC by 0.0080 (p=5.84×10⁻⁷) but did not reduce the chosen
-intervention-faithfulness metric (Δ=+0.0009, p=0.305). Stability was positively
+0.059 in all three seed aggregates (seed-level paired Wilcoxon p=0.25) without
+changing mean inter-method agreement. Maximum shift reduced AUROC by 0.0080 in
+all three seed aggregates (p=0.25) but did not reduce the chosen
+intervention-faithfulness metric (Δ=+0.0009, p=0.75). Stability was positively
 associated with faithfulness in pooled data, yet the most stable and most faithful
 methods differed in 77.8% of matched cells. The evidence supports protocol-specific,
 model-conditional reporting rather than treating a visually stable attribution as
@@ -106,9 +107,11 @@ Spearman rank correlation between this vector and absolute attributions. Support
 metrics are top-3 deletion AOPC, local perturbation stability, paired shift
 stability, synthetic true-feature recall, proxy leakage, runtime, and AUROC.
 
-Paired two-sided Wilcoxon tests compare endpoint conditions. Seed-level bootstrap
-intervals use 2,000 resamples. P-values are exploratory and unadjusted; the small
-number of independent seeds limits population-level inference.
+Paired endpoint differences are averaged across model/method/condition cells within
+each seed before two-sided Wilcoxon tests are applied. Seed-level bootstrap intervals
+use 2,000 resamples. With three independent seeds, p-values are low-resolution and
+exploratory: the smallest attainable non-zero two-sided exact p-value is 0.25.
+Benchmark-cell summaries are descriptive rather than independent replication.
 
 ## 5. Results
 
@@ -129,34 +132,39 @@ and failure mode.
 ### H1 — correlated features
 
 Mean pairwise method agreement did not change detectably between ρ=0 and ρ=0.9
-(Δ=+0.0031, n=27 paired cells, p=0.819); the agreement part of H1 was not supported.
-However, attribution assigned to the irrelevant proxy rose by 0.0591 share
-(p=0.0046). At ρ=0.9, mean proxy shares were 0.156 for IG, 0.158 for LIME, and 0.133
-for SHAP, versus 0.104, 0.107, and 0.059 at ρ=0. This supports the leakage component
-and demonstrates why agreement cannot serve as structural ground truth.
+(Δ=+0.0031 across 27 paired cells; n=3 seed aggregates, p=1.000); the agreement
+part of H1 was not supported. However, attribution assigned to the irrelevant proxy
+rose by 0.0591 share in every seed aggregate (n=3, p=0.250). At ρ=0.9, mean proxy
+shares were 0.156 for IG, 0.158 for LIME, and 0.133
+for SHAP, versus 0.104, 0.107, and 0.059 at ρ=0. This provides consistent
+descriptive evidence for the leakage component and demonstrates why agreement
+cannot serve as structural ground truth.
 
 ![Correlated proxy leakage](../figures/full/correlated_proxy_leakage.png)
 
 ### H2 — distribution shift
 
-The strongest shift caused a small but consistent AUROC decline of 0.0080 across
-36 paired model/data/correlation cells (p=5.84×10⁻⁷). Contrary to H2, primary
-faithfulness did not fall (Δ=+0.00088, n=108, p=0.305). Rankings themselves did
+The strongest shift caused a small AUROC decline of 0.0080 across 36 paired
+model/data/correlation cells; all three seed aggregates declined, but the
+seed-level test is necessarily low-powered (n=3, p=0.250). Contrary to H2, primary
+faithfulness did not fall (Δ=+0.00088 across 108 cells; n=3 seeds, p=0.750).
+Rankings themselves did
 move: at maximum shift, mean paired shift-stability on synthetic data was 0.861 for
 IG, 0.849 for LIME, and 0.887 for SHAP. Thus explanations changed, but their rank
-agreement with contemporaneous interventions was preserved. H2 is rejected under
-this shift protocol and metric.
+agreement with contemporaneous interventions was preserved. H2 is not supported
+under this shift protocol and metric.
 
 ![Predictive robustness](../figures/full/predictive_robustness.png)
 
 ### H3 — stability is not sufficient
 
-Across all condition means, local stability and intervention faithfulness were
-positively associated (ρ=0.681, p=4.94×10⁻¹⁶). This pooled result alone would be
+Across all 108 condition means, local stability and intervention faithfulness were
+positively associated (descriptive ρ=0.681). This pooled result alone would be
 misleading for method choice. Within each of the 36 model/data/correlation/shift
 cells, the mean three-method rank association was −0.028, and the most stable method
-was not the most faithful in 28 cells (77.8%). H3 is supported: stability is useful
-diagnostic evidence but not a sufficient selection criterion.
+was not the most faithful in 28 cells (77.8%). Within this benchmark grid, H3 is
+supported descriptively: stability is useful diagnostic evidence but not a
+sufficient selection criterion.
 
 ![Stability and faithfulness](../figures/full/stability_vs_faithfulness.png)
 
@@ -193,8 +201,9 @@ optimizing the benchmark for a dramatic ranking.
 
 The executed configuration is `configs/full.yaml`; environment metadata are stored
 in `results/full/run_metadata.json`. Raw data rows, aggregates, and tests are committed
-under `results/full/`. `make test` executes nine unit tests, `make smoke` verifies the
-entire fast pipeline, and `make full` regenerates this report's evidence. The measured
+under `results/full/`. `make test` runs deterministic unit and artifact-integrity
+checks, `make smoke` verifies the entire fast pipeline, and `make full` regenerates
+this report's evidence. The measured
 run used Python 3.12 on CPU. Exact package constraints are in `pyproject.toml`.
 
 ## 9. Conclusion and future work
@@ -206,6 +215,10 @@ poor within-condition method selector. Next steps are: (1) conditional versus
 interventional reference distributions; (2) shifts that preserve AUROC by construction
 while altering model reliance; and (3) hierarchical uncertainty across datasets,
 training seeds, explainer seeds, and intervention magnitudes.
+
+This remains a research pilot. Three seeds cannot support precise population-level
+claims, and the post-run correction from cell-level to seed-level inference is
+documented in `docs/statistical_scope.md` rather than hidden.
 
 ## References
 

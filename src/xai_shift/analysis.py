@@ -27,10 +27,27 @@ def _bootstrap_ci(values: np.ndarray, resamples: int, seed: int = 123) -> tuple[
 
 def _paired_wilcoxon(low: pd.Series, high: pd.Series) -> dict[str, float | int]:
     paired = pd.concat([low.rename("low"), high.rename("high")], axis=1).dropna()
-    if len(paired) < 2 or np.allclose(paired["low"], paired["high"]):
-        return {"n": len(paired), "statistic": 0.0, "p_value": 1.0, "mean_difference": float((paired["high"] - paired["low"]).mean()) if len(paired) else float("nan")}
-    test = wilcoxon(paired["high"], paired["low"], alternative="two-sided")
-    return {"n": len(paired), "statistic": float(test.statistic), "p_value": float(test.pvalue), "mean_difference": float((paired["high"] - paired["low"]).mean())}
+    paired_cells = len(paired)
+    if "seed" in paired.index.names:
+        # Model/method/condition cells within one seed share generated data and a
+        # fitted-model family. Treating every cell as an independent replicate
+        # would produce anti-conservative p-values. Average the paired endpoints
+        # within each seed and use seeds as the inferential units instead.
+        paired = paired.groupby(level="seed").mean()
+    difference = paired["high"] - paired["low"]
+    if len(paired) < 2 or np.allclose(difference, 0.0):
+        statistic, p_value = 0.0, 1.0
+    else:
+        test = wilcoxon(difference, alternative="two-sided", method="auto")
+        statistic, p_value = float(test.statistic), float(test.pvalue)
+    return {
+        "n": len(paired),
+        "paired_cells": paired_cells,
+        "inference_unit": "seed" if "seed" in low.index.names else "paired observation",
+        "statistic": statistic,
+        "p_value": p_value,
+        "mean_difference": float(difference.mean()) if len(difference) else float("nan"),
+    }
 
 
 def _aggregate(explanations: pd.DataFrame, resamples: int) -> pd.DataFrame:
@@ -93,7 +110,7 @@ def _hypothesis_tests(
 
     grouped = e.groupby(["dataset", "correlation", "shift", "model", "method"], as_index=False)[["faithfulness_spearman", "local_stability"]].mean()
     corr = spearmanr(grouped.local_stability, grouped.faithfulness_spearman)
-    tests.append({"hypothesis": "H3a: pooled stability–faithfulness association", "contrast": "Spearman across conditions", "n": len(grouped), "statistic": float(corr.statistic), "p_value": float(corr.pvalue), "mean_difference": float("nan")})
+    tests.append({"hypothesis": "H3a: pooled stability–faithfulness association", "contrast": "Spearman across benchmark cells", "n": len(grouped), "paired_cells": len(grouped), "inference_unit": "benchmark cells (descriptive)", "statistic": float(corr.statistic), "p_value": float("nan"), "mean_difference": float("nan")})
     cells = ["dataset", "correlation", "shift", "model"]
     winners = []
     within_cell_correlations = []
@@ -106,10 +123,9 @@ def _hypothesis_tests(
             spearmanr(frame["local_stability"], frame["faithfulness_spearman"]).statistic
         )
     mismatch_rate = 1.0 - float(np.mean(winners))
-    tests.append({"hypothesis": "H3b: most-stable method is not automatically most faithful", "contrast": "top-method mismatch rate", "n": len(winners), "statistic": mismatch_rate, "p_value": float("nan"), "mean_difference": float(np.mean(within_cell_correlations))})
+    tests.append({"hypothesis": "H3b: most-stable method is not automatically most faithful", "contrast": "top-method mismatch rate", "n": len(winners), "paired_cells": len(winners), "inference_unit": "benchmark cells (descriptive)", "statistic": mismatch_rate, "p_value": float("nan"), "mean_difference": float(np.mean(within_cell_correlations))})
     return pd.DataFrame(tests), {
         "h3_pooled_spearman": float(corr.statistic),
-        "h3_pooled_p_value": float(corr.pvalue),
         "h3_top_method_mismatch_rate": mismatch_rate,
         "h3_mean_within_cell_spearman": float(np.mean(within_cell_correlations)),
     }
