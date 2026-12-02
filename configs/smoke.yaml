@@ -1,0 +1,17 @@
+mode: smoke
+seeds: [7]
+datasets: [synthetic]
+correlations: [0.0, 0.9]
+shift_strengths: [0.0, 1.0]
+models: [logistic, random_forest]
+methods: [shap, lime, integrated_gradients, random]
+n_train: 600
+n_val: 200
+n_test: 300
+n_explain: 12
+shap_permutations: 12
+lime_samples: 96
+ig_steps: 10
+bootstrap_resamples: 300
+output_dir: results/smoke
+

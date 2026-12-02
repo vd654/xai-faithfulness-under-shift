@@ -1,0 +1,7 @@
+hypothesis,contrast,n,statistic,p_value,mean_difference
+H1: agreement changes at high correlation,rho_max - rho_min,27,179.5,0.8194552162860118,0.0031158142269253394
+H1b: attribution leaks to correlated proxy,rho_max - rho_min,27,74.0,0.0046126991510391235,0.05907367908825523
+H2a: faithfulness changes under shift,max_shift - ID,108,2608.5,0.3052246380033784,0.0008768067755550538
+H2b: predictive AUROC changes under shift,max_shift - ID,36,15.0,5.842611995999448e-07,-0.008023298481936118
+H3a: pooled stability–faithfulness association,Spearman across conditions,108,0.681219930483923,4.938314343064628e-16,
+H3b: most-stable method is not automatically most faithful,top-method mismatch rate,36,0.7777777777777778,,-0.027777777777777776

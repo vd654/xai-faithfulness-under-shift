@@ -1,0 +1,45 @@
+{
+  "config": {
+    "bootstrap_resamples": 300,
+    "correlations": [
+      0.0,
+      0.9
+    ],
+    "datasets": [
+      "synthetic"
+    ],
+    "ig_steps": 10,
+    "lime_samples": 96,
+    "methods": [
+      "shap",
+      "lime",
+      "integrated_gradients",
+      "random"
+    ],
+    "mode": "smoke",
+    "models": [
+      "logistic",
+      "random_forest"
+    ],
+    "n_explain": 12,
+    "n_test": 300,
+    "n_train": 600,
+    "n_val": 200,
+    "output_dir": "results/smoke",
+    "seeds": [
+      7
+    ],
+    "shap_permutations": 12,
+    "shift_strengths": [
+      0.0,
+      1.0
+    ]
+  },
+  "environment": {
+    "cpu_count": 8,
+    "execution_device": "CPU (scikit-learn)",
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "processor": "arm",
+    "python": "3.12.3"
+  }
+}

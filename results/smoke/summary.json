@@ -1,0 +1,32 @@
+{
+  "mode": "smoke",
+  "predictive_rows": 8,
+  "explanation_rows": 32,
+  "best_mean_faithfulness_method": "integrated_gradients",
+  "best_mean_faithfulness": 0.867237401540238,
+  "mean_faithfulness_by_method": {
+    "integrated_gradients": 0.867237401540238,
+    "shap": 0.7729809426066939,
+    "lime": 0.7196694466940096
+  },
+  "faithfulness_seed_bootstrap_95ci_by_method": {
+    "integrated_gradients": [
+      0.867237401540238,
+      0.867237401540238
+    ],
+    "shap": [
+      0.7729809426066939,
+      0.7729809426066939
+    ],
+    "lime": [
+      0.7196694466940096,
+      0.7196694466940096
+    ]
+  },
+  "mean_auroc": 0.9194140877766378,
+  "minimum_auroc": 0.9088282361308677,
+  "h3_pooled_spearman": 0.5370894188421543,
+  "h3_pooled_p_value": 0.006804361669010332,
+  "h3_top_method_mismatch_rate": 0.875,
+  "h3_mean_within_cell_spearman": -0.25
+}
